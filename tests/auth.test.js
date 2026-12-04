@@ -1,22 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import argon2 from 'argon2';
 import { openDatabase } from '../src/db/index.js';
 import { migrateDatabase } from '../src/db/migrate.js';
 import { createApp } from '../src/server.js';
 
-async function withServer(run) {
+async function withServer(run, { invitationCode, invitationExpiresAt = null, invitationMaxUses = 1 } = {}) {
   const db = openDatabase(':memory:');
   migrateDatabase(db);
   const passwordHash = await argon2.hash('test-password', { type: argon2.argon2id });
   db.prepare('INSERT INTO users (id, username, full_name, password_hash) VALUES (?, ?, ?, ?)')
     .run(randomUUID(), 'Info', 'info info', passwordHash);
+  if (invitationCode) {
+    const codeHash = createHash('sha256').update(invitationCode).digest('hex');
+    db.prepare('INSERT INTO invitations (id, code_hash, expires_at, max_uses) VALUES (?, ?, ?, ?)')
+      .run(randomUUID(), codeHash, invitationExpiresAt, invitationMaxUses);
+  }
   const server = createApp(db).listen(0, '127.0.0.1');
   try {
     await new Promise((resolve) => server.once('listening', resolve));
     const address = server.address();
-    await run(`http://127.0.0.1:${address.port}`);
+    await run(`http://127.0.0.1:${address.port}`, db);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     db.close();
@@ -72,4 +77,56 @@ test('logout invalidates the session', async () => {
     const me = await fetch(`${baseUrl}/api/v1/auth/me`, { headers: { Cookie: `cs_session=${token}` } });
     assert.equal(me.status, 401);
   });
+});
+
+test('registration consumes an invitation once and signs the new user in', async () => {
+  const invitationCode = 'valid-demo-invitation-code-123';
+  await withServer(async (baseUrl, db) => {
+    const response = await fetch(`${baseUrl}/api/v1/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        invitationCode,
+        username: 'new_member',
+        fullName: 'New Member',
+        password: 'a-strong-test-password',
+      }),
+    });
+    assert.equal(response.status, 201);
+    assert.match(response.headers.get('set-cookie'), /HttpOnly/);
+    const result = await response.json();
+    assert.equal(result.user.username, 'new_member');
+    assert.equal(result.user.fullName, 'New Member');
+    assert.equal(db.prepare('SELECT uses FROM invitations').get().uses, 1);
+    assert.ok(db.prepare('SELECT user_id FROM profiles WHERE user_id = ?').get(result.user.id));
+
+    const reused = await fetch(`${baseUrl}/api/v1/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        invitationCode,
+        username: 'another_member',
+        fullName: 'Another Member',
+        password: 'another-strong-password',
+      }),
+    });
+    assert.equal(reused.status, 400);
+  }, { invitationCode });
+});
+
+test('expired invitations cannot be used', async () => {
+  const invitationCode = 'expired-invitation-code-123456';
+  await withServer(async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/api/v1/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        invitationCode,
+        username: 'new_member',
+        fullName: 'New Member',
+        password: 'a-strong-test-password',
+      }),
+    });
+    assert.equal(response.status, 400);
+  }, { invitationCode, invitationExpiresAt: '2000-01-01T00:00:00.000Z' });
 });
