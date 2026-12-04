@@ -10,8 +10,10 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "seed:demo": "node src/seed-demo.js",
+    "invite:create": "node src/create-invitation.js",
+    "invite:revoke": "node src/revoke-invitation.js",
     "test": "node --test",
-    "lint": "node --check src/server.js && node --check src/auth.js && node --check src/seed-demo.js && node --check src/db/index.js && node --check src/db/migrate.js && node --check tests/database.test.js && node --check tests/auth.test.js"
+    "lint": "node --check src/server.js && node --check src/auth.js && node --check src/seed-demo.js && node --check src/create-invitation.js && node --check src/revoke-invitation.js && node --check src/db/index.js && node --check src/db/migrate.js && node --check tests/database.test.js && node --check tests/auth.test.js"
   },
   "dependencies": {
     "argon2": "^0.44.0",
