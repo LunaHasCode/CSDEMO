@@ -3,7 +3,9 @@ const status = document.querySelector('#form-status');
 
 form?.addEventListener('submit', (event) => {
   event.preventDefault();
-  // This Pages preview has no authentication server. Never send or store credentials here.
-  status.textContent = 'Sign-in is not connected in this static preview yet. The authentication API is a planned backend milestone.';
-  form.querySelector('button')?.blur();
+
+  // The static preview has no authentication API. Do not send or store credentials.
+  if (status) {
+    status.textContent = 'SIGN-IN IS NOT AVAILABLE IN THIS PREVIEW. AUTHENTICATION IS A BACKEND MILESTONE.';
+  }
 });
