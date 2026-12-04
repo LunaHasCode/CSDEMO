@@ -25,7 +25,7 @@ Health endpoint: `GET /api/v1/health`.
 
 ## SQLite
 
-The application uses `better-sqlite3`. Set `DATABASE_PATH` to the persistent database file path; the default is `./.data/collegeshit.sqlite`. Open the database and apply schema migrations in application startup or a maintenance command:
+The application uses `better-sqlite3`. Set `DATABASE_PATH` to the persistent database file path; the default is `./.data/collegeshit.sqlite`. The server opens the configured database and applies pending migrations automatically before it begins listening. You can also invoke the migration runner from maintenance tooling:
 
 ```js
 import { openDatabase } from './src/db/index.js';
