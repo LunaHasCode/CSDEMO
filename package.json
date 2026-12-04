@@ -10,9 +10,10 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test",
-    "lint": "node --check src/server.js"
+    "lint": "node --check src/server.js && node --check src/db/index.js && node --check src/db/migrate.js && node --check tests/database.test.js"
   },
   "dependencies": {
+    "better-sqlite3": "^13.2.0",
     "express": "^5.1.0",
     "helmet": "^8.1.0",
     "dotenv": "^16.6.1"
