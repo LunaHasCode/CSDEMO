@@ -1,0 +1,39 @@
+name: Auto-merge trusted pull requests
+
+on:
+  workflow_run:
+    workflows: ["Test"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+jobs:
+  enable-auto-merge:
+    if: >-
+      ${{ github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.event == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Queue the successful PR for squash merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Only auto-merge pull requests opened from the repository owner's account.
+          mapfile -t prs < <(
+            gh pr list --repo "$GH_REPO" --state open --head "$HEAD_BRANCH" \
+              --json number,author \
+              --jq '.[] | select(.author.login == "LunaHasCode") | .number'
+          )
+
+          for pr in "${prs[@]}"; do
+            echo "Enabling squash auto-merge for PR #$pr after successful tests."
+            gh pr merge "$pr" --repo "$GH_REPO" --auto --squash
+          done
