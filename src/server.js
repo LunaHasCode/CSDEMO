@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import express from 'express';
 import helmet from 'helmet';
+import { openDatabase } from './db/index.js';
+import { migrateDatabase } from './db/migrate.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -18,7 +20,21 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 }
 
 if (process.env.NODE_ENV !== 'test') {
-  app.listen(port, host, () => console.log(`CollegeShit listening on ${host}:${port}`));
+  const database = openDatabase();
+  try {
+    migrateDatabase(database);
+  } catch (error) {
+    database.close();
+    throw error;
+  }
+
+  const server = app.listen(port, host, () => console.log(`CollegeShit listening on ${host}:${port}`));
+  const shutdown = () => server.close(() => {
+    database.close();
+    process.exit(0);
+  });
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
 }
 
 export { app };
