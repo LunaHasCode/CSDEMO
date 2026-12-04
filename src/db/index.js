@@ -9,6 +9,7 @@ export function openDatabase(filename = process.env.DATABASE_PATH ?? './.data/co
   const db = new Database(resolved);
   db.pragma('foreign_keys = ON');
   db.pragma('busy_timeout = 5000');
+  db.pragma('synchronous = NORMAL');
   if (resolved !== ':memory:') db.pragma('journal_mode = WAL');
   return db;
 }
