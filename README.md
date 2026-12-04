@@ -40,6 +40,29 @@ npm run dev
 
 Sign in with username `Info` and the password configured in `DEMO_ACCOUNT_PASSWORD`. The requested demo identity is `info info`. The seed command refuses to run outside development or unless explicitly enabled, hashes the password with Argon2id, and will not overwrite a non-demo account. Do not enable demo seeding or use this weak demo password in production.
 
+## Invitations and registration
+
+Registration is invitation-only. Create a single-use code that expires in seven days:
+
+```sh
+npm run invite:create
+```
+
+The code is printed once and only its SHA-256 hash is stored. Create a multi-use code or change its expiry:
+
+```sh
+npm run invite:create -- --max-uses=5 --expires-in-days=30
+npm run invite:create -- --max-uses=1 --never-expires
+```
+
+Revoke a code before it is used up:
+
+```sh
+npm run invite:revoke -- YOUR_INVITATION_CODE
+```
+
+Registration endpoint: `POST /api/v1/auth/register`, with `invitationCode`, `username`, `fullName`, and a password of at least 12 characters. Successful registration creates the profile and signs the new user in. Invitation validation, use counting, account creation, and session creation happen in one SQLite transaction.
+
 ## SQLite
 
 The application uses `better-sqlite3`. Set `DATABASE_PATH` to the persistent database file path; the default is `./.data/collegeshit.sqlite`. The server opens the configured database and applies pending migrations automatically before it begins listening.
@@ -48,13 +71,14 @@ Migrations are numbered SQL files in `src/db/migrations`. Applied migrations are
 
 ## Authentication
 
-The initial authentication API provides:
+The authentication API provides:
 
 - `POST /api/v1/auth/login`
+- `POST /api/v1/auth/register`
 - `GET /api/v1/auth/me`
 - `POST /api/v1/auth/logout`
 
-Passwords are verified with Argon2id. Sessions use random bearer tokens stored only as SHA-256 hashes in SQLite and are delivered in HttpOnly, SameSite=Lax cookies. Production cookies are marked Secure. Login attempts are rate-limited per client IP. Invitation-based registration, password recovery, CSRF protections for future state-changing routes, and the authenticated application UI remain upcoming work.
+Passwords are verified and stored using Argon2id. Sessions use random bearer tokens stored only as SHA-256 hashes in SQLite and are delivered in HttpOnly, SameSite=Lax cookies. Production cookies are marked Secure. Login and registration attempts are rate-limited per client IP. Password recovery, CSRF protections for future state-changing routes, and the authenticated application UI remain upcoming work.
 
 ## Quality checks
 
