@@ -10,17 +10,18 @@ function temporaryDirectory() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'collegeshit-db-'));
 }
 
-test('initial migrations apply once and establish identity schema', () => {
+test('initial migrations apply once and establish identity and session schema', () => {
   const dir = temporaryDirectory();
   const db = openDatabase(path.join(dir, 'test.sqlite'));
   try {
-    assert.deepEqual(migrateDatabase(db), [1]);
+    assert.deepEqual(migrateDatabase(db), [1, 2]);
     assert.deepEqual(migrateDatabase(db), []);
     assert.equal(db.pragma('foreign_keys', { simple: true }), 1);
     const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((row) => row.name);
     assert.ok(tables.includes('users'));
     assert.ok(tables.includes('profiles'));
     assert.ok(tables.includes('invitations'));
+    assert.ok(tables.includes('sessions'));
     assert.ok(tables.includes('schema_migrations'));
     db.prepare("INSERT INTO users (id, username, full_name, password_hash) VALUES (?, ?, ?, ?)").run('u1', 'Claire', 'Claire Example', 'test-hash');
     assert.throws(() => db.prepare("INSERT INTO users (id, username, full_name, password_hash) VALUES (?, ?, ?, ?)").run('u2', 'claire', 'Duplicate', 'test-hash'));
