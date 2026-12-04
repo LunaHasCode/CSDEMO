@@ -3,49 +3,71 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f1e7">
-  <meta name="description" content="Private access to CollegeShit, the shared memory archive.">
-  <title>CollegeShit — Private access</title>
+  <meta name="theme-color" content="#f4f0e6">
+  <meta name="description" content="Private member access to the CollegeShit archive.">
+  <title>Sign in — CollegeShit</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" defer></script>
 </head>
 <body class="login-page">
   <div class="paper-grain" aria-hidden="true"></div>
   <header class="masthead">
-    <a class="brand" href="./" aria-label="CollegeShit"><span class="brand-mark">CS</span><span>College<span class="brand-ink">Shit</span></span></a>
-    <div class="access-note"><span class="status-dot"></span> PRIVATE ARCHIVE <span class="divider">/</span> MEMBERS ONLY</div>
+    <a class="brand" href="./" aria-label="CollegeShit home">
+      <span class="brand-mark">CS</span>
+      <span>College<span class="brand-ink">Shit</span></span>
+    </a>
+    <div class="access-note"><span class="status-dot"></span> PRIVATE ARCHIVE <span class="divider">/</span> MEMBER ACCESS</div>
   </header>
+
   <main class="login-layout">
-    <section class="login-intro">
-      <p class="eyebrow">PERSONAL RECORDS · EST. WHENEVER</p>
-      <h1>Some things<br>stay <em>between us.</em></h1>
-      <p class="intro-copy">A private home for the stories, snapshots and questionable decisions we decided were worth keeping.</p>
-      <div class="paper-note"><span class="note-pin"></span><span>if you know,<br>you know.</span><b>— the archive</b></div>
-      <div class="edition">ARCHIVE ACCESS<br><strong>NO. 001</strong><span>NOT FOR PUBLIC CIRCULATION</span></div>
-    </section>
     <section class="terminal-wrap" aria-labelledby="terminal-title">
-      <div class="terminal-paperclip" aria-hidden="true"></div>
       <div class="terminal">
-        <div class="terminal-bar"><div class="terminal-lights"><i></i><i></i><i></i></div><span>cs://auth-gate</span><span class="terminal-version">TTY 01</span></div>
+        <div class="terminal-bar">
+          <div class="terminal-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+          <span>cs://auth-gate</span>
+          <span class="terminal-version">TTY 01</span>
+        </div>
         <div class="terminal-body">
-          <div class="terminal-heading"><span class="prompt-symbol">✳</span><div><p class="eyebrow">IDENTITY CHECK</p><h2 id="terminal-title">Sign in<span>.</span></h2></div></div>
-          <p class="terminal-message"><span class="prompt">archive@college:~$</span> authenticate_member</p>
-          <p class="terminal-subtext">This place is invite-only. Credentials were issued to you personally.</p>
+          <div class="terminal-heading">
+            <p class="eyebrow">MEMBER AUTHENTICATION</p>
+            <h1 id="terminal-title">Sign in<span>.</span></h1>
+            <p class="terminal-subtext">Enter your credentials to access the archive.</p>
+          </div>
           <form id="login-form">
-            <label for="username">USERNAME <span>required</span></label>
-            <div class="input-line"><span aria-hidden="true">›</span><input id="username" name="username" autocomplete="username" placeholder="your_handle" required maxlength="32"></div>
-            <label for="password">PASSWORD <span>••••••••</span></label>
-            <div class="input-line"><span aria-hidden="true">›</span><input id="password" name="password" type="password" autocomplete="current-password" placeholder="enter passphrase" required></div>
-            <div class="terminal-options"><label class="remember"><input type="checkbox" name="remember"> <span>Keep me signed in</span></label><a href="mailto:archive@college.invalid" aria-label="Contact an administrator about account access">Need access?</a></div>
+            <label for="username">USERNAME</label>
+            <div class="input-line">
+              <span aria-hidden="true">›</span>
+              <input id="username" name="username" autocomplete="username" placeholder="your_handle" required maxlength="32">
+            </div>
+            <label for="password">PASSWORD</label>
+            <div class="input-line">
+              <span aria-hidden="true">›</span>
+              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="enter passphrase" required>
+            </div>
             <button type="submit"><span>INITIATE SESSION</span><span aria-hidden="true">↗</span></button>
-            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+            <p class="form-status" id="form-status" role="status" aria-live="polite">AUTH SERVICE NOT CONNECTED — PREVIEW MODE</p>
           </form>
-          <div class="terminal-footer"><span><i></i> ENCRYPTED CONNECTION REQUIRED</span><span>AUTH / 01</span></div>
+          <div class="terminal-footer">
+            <span><i></i> INVITE-ONLY ACCESS</span>
+            <span>AUTH / 01</span>
+          </div>
         </div>
       </div>
-      <p class="terminal-caption">A little corner of the internet. <em>Not the whole internet.</em></p>
+      <p class="terminal-caption">A private archive for the people who were there.</p>
     </section>
+
+    <aside class="page-note" aria-label="Archive information">
+      <p class="eyebrow">ARCHIVE NOTICE / 001</p>
+      <h2>Some things<br>stay <em>between us.</em></h2>
+      <p>This is the front door. No public accounts, no open registration, and no feed for strangers.</p>
+      <div class="note-rule"></div>
+      <p class="note-meta">KEEP THE RECEIPTS.<br>KEEP THEM HERE.</p>
+    </aside>
   </main>
-  <footer class="login-footer"><span>© COLLEGESHIT · PRIVATE BY DESIGN</span><span>KEEP THE RECEIPTS. KEEP THEM HERE.</span><a href="./PROMPT.md">PROJECT NOTES</a></footer>
+
+  <footer class="login-footer">
+    <span>© COLLEGESHIT · PRIVATE BY DESIGN</span>
+    <span>NOT FOR PUBLIC CIRCULATION</span>
+  </footer>
 </body>
 </html>
