@@ -14,6 +14,7 @@ async function withServer(run) {
     .run(randomUUID(), 'Info', 'info info', passwordHash);
   const server = createApp(db).listen(0, '127.0.0.1');
   try {
+    await new Promise((resolve) => server.once('listening', resolve));
     const address = server.address();
     await run(`http://127.0.0.1:${address.port}`);
   } finally {
