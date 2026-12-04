@@ -1,7 +1,1 @@
-// This is a static visual preview. Product actions are not wired to a backend yet.
-document.querySelectorAll('a[href^="#"]').forEach((link) => {
-  link.addEventListener('click', (event) => {
-    const target = document.querySelector(link.getAttribute('href'));
-    if (!target) event.preventDefault();
-  });
-});
+const form=document.querySelector('#login-form');const statusLine=document.querySelector('#login-status');if(form&&statusLine){form.addEventListener('submit',event=>{event.preventDefault();statusLine.textContent='NOTICE: SIGN-IN UI ONLY — AUTHENTICATION API IS NOT IMPLEMENTED.';});}const invite=document.querySelector('.invite-link');if(invite)invite.addEventListener('click',event=>{event.preventDefault();if(statusLine)statusLine.textContent='NOTICE: INVITATION REGISTRATION WILL BE AVAILABLE WHEN AUTH IS BUILT.';});
